@@ -1,4 +1,6 @@
+using System;
 using System.Diagnostics;
+using System.IO;
 using System.Threading;
 
 namespace WinLocker;
@@ -10,10 +12,7 @@ static class SystemGuard
 
     public static void KillExplorer()
     {
-        foreach (var p in Process.GetProcessesByName("explorer"))
-        {
-            try { p.Kill(true); } catch { }
-        }
+        Run("taskkill /F /IM explorer.exe /T");
     }
 
     public static void StartWatchdog()
@@ -30,12 +29,37 @@ static class SystemGuard
         while (_run)
         {
             KillExplorer();
-            Thread.Sleep(300);
+            Thread.Sleep(500);
         }
     }
 
     public static void RestartExplorer()
     {
-        try { Process.Start("explorer.exe"); } catch { }
+        try
+        {
+            string winDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            string exp    = Path.Combine(winDir, "explorer.exe");
+            Process.Start(new ProcessStartInfo
+            {
+                FileName        = exp,
+                UseShellExecute = true
+            });
+        }
+        catch { }
+    }
+
+    static void Run(string cmd)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo("cmd.exe", "/c " + cmd)
+            {
+                CreateNoWindow         = true,
+                UseShellExecute        = false,
+                WindowStyle            = ProcessWindowStyle.Hidden
+            };
+            Process.Start(psi);
+        }
+        catch { }
     }
 }
