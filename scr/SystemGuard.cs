@@ -1,4 +1,3 @@
-using System;
 using System.Diagnostics;
 using System.Threading;
 
@@ -31,7 +30,7 @@ static class SystemGuard
         while (_run)
         {
             KillExplorer();
-            Thread.Sleep(500);
+            Thread.Sleep(300);
         }
     }
 
