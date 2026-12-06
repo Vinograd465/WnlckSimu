@@ -18,7 +18,7 @@ jobs:
 
       - name: Publish
         run: >
-          dotnet publish src/WinLocker.csproj
+          dotnet publish scr/WinLocker.csproj
           -c Release
           -r win-x64
           --self-contained true
