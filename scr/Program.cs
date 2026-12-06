@@ -1,6 +1,4 @@
 using System;
-using System.Diagnostics;
-using System.Threading;
 using System.Windows.Forms;
 
 namespace WinLocker;
@@ -8,6 +6,7 @@ namespace WinLocker;
 static class Program
 {
     public const string PASSWORD = "4999283859393";
+    public static bool Unlocked { get; private set; } = false;
 
     [STAThread]
     static void Main()
@@ -18,28 +17,42 @@ static class Program
             return;
         }
 
-        // 1. registry swap + run key + safe mode lockdown
         RegistryGuard.Install();
         SafeModeGuard.Disable();
 
-        // 2. kill explorer + watchdog
         SystemGuard.KillExplorer();
         SystemGuard.StartWatchdog();
 
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
 
-        // 3. boot animation -> locker
-        using var boot = new BootForm();
-        boot.ShowDialog();
+        using (var boot = new BootForm()) boot.ShowDialog();
 
-        using var locker = new LockerForm();
-        Application.Run(locker);
+        using (var locker = new LockerForm())
+        {
+            Application.Run(locker);
+        }
 
-        // after correct password -> restore
+        if (!Unlocked)
+        {
+            // user closed via alt path -> restart locker
+            Application.Restart();
+            return;
+        }
+
         SystemGuard.StopWatchdog();
         RegistryGuard.Restore();
         SafeModeGuard.Restore();
         SystemGuard.RestartExplorer();
+    }
+
+    public static void Unlock()
+    {
+        Unlocked = true;
+        SystemGuard.StopWatchdog();
+        RegistryGuard.Restore();
+        SafeModeGuard.Restore();
+        SystemGuard.RestartExplorer();
+        Application.Exit();
     }
 }
