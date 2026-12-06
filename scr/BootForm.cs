@@ -19,8 +19,7 @@ class BootForm : Form
         "Boot error: 0x03873700",
         "Boot error: 0x0700882",
         "Boot error: 0x03803618",
-        "Memory section at address 0x0424* is locked!",
-        "Service UXCryptor started."
+        "Memory section at address 0x0424* is locked!"
     };
 
     public BootForm()
