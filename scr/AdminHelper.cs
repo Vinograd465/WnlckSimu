@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 using System.Security.Principal;
 
@@ -8,18 +9,31 @@ static class AdminHelper
     public static bool IsAdmin()
     {
         using var id = WindowsIdentity.GetCurrent();
-        var p = new WindowsPrincipal(id);
-        return p.IsInRole(WindowsBuiltInRole.Administrator);
+        return new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator);
     }
 
-    public static void RelaunchAsAdmin()
+    public static bool RelaunchAsAdmin()
     {
+        // Environment.ProcessPath — правильный путь для single-file
+        string exe = Environment.ProcessPath
+                     ?? Process.GetCurrentProcess().MainModule!.FileName;
+
         var psi = new ProcessStartInfo
         {
-            FileName = Process.GetCurrentProcess().MainModule.FileName,
+            FileName        = exe,
             UseShellExecute = true,
-            Verb = "runas"
+            Verb            = "runas"
         };
-        try { Process.Start(psi); } catch { }
+        try
+        {
+            Process.Start(psi);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Relaunch failed: " + ex.Message,
+                "WinLocker", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
+        }
     }
 }
