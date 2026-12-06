@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Security.Principal;
+using System.Windows.Forms;
 
 namespace WinLocker;
 
@@ -14,7 +15,6 @@ static class AdminHelper
 
     public static bool RelaunchAsAdmin()
     {
-        // Environment.ProcessPath — правильный путь для single-file
         string exe = Environment.ProcessPath
                      ?? Process.GetCurrentProcess().MainModule!.FileName;
 
