@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Add MSBuild to PATH
         uses: microsoft/setup-msbuild@v2
-      - name: Configure
+      - name: Configure platform
         run: |
           $plat = "${{ matrix.platform }}"
           $vsPlat = switch ($plat) { "x86" { "Win32" } "x64" { "x64" } "ARM64" { "ARM64" } }
