@@ -24,11 +24,16 @@ internal sealed class BypassWarningForm : Form
         };
         Controls.Add(lbl);
 
-        KeyDown += (_, _) => { _autoClose.Stop(); Close(); };
-        KeyPress += (_, _) => { _autoClose.Stop(); Close(); };
-
         _autoClose = new System.Windows.Forms.Timer { Interval = 3000 };
         _autoClose.Tick += (_, _) => { _autoClose.Stop(); Close(); };
+
+        KeyDown += (_, _) => { _autoClose.Stop(); Close(); };
+        KeyPress += (_, _) => { _autoClose.Stop(); Close(); };
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
         _autoClose.Start();
     }
 }
