@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-x64:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,19 +15,47 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Restore
         run: dotnet restore src/Winlocker.csproj -r win-x64
-      - name: Publish
+      - name: Publish x64
         run: >
           dotnet publish src/Winlocker.csproj
           -c Release
           --no-restore
           -r win-x64
-          -p:PlatformTarget=AnyCPU
+          -p:SelfContained=true
           -p:PublishSingleFile=true
-          -p:SelfContained=false
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -o publish
-      - name: Upload artifact
+          -p:EnableCompressionInSingleFile=true
+          -p:PublishTrimmed=false
+          -p:PlatformTarget=AnyCPU
+          -o publish-x64
+      - name: Upload x64
         uses: actions/upload-artifact@v4
         with:
-          name: winlocker-anycpu
-          path: publish/
+          name: winlocker-x64
+          path: publish-x64/svc.exe
+
+  build-arm64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore src/Winlocker.csproj -r win-arm64
+      - name: Publish arm64
+        run: >
+          dotnet publish src/Winlocker.csproj
+          -c Release
+          --no-restore
+          -r win-arm64
+          -p:SelfContained=true
+          -p:PublishSingleFile=true
+          -p:EnableCompressionInSingleFile=true
+          -p:PublishTrimmed=false
+          -p:PlatformTarget=AnyCPU
+          -o publish-arm64
+      - name: Upload arm64
+        uses: actions/upload-artifact@v4
+        with:
+          name: winlocker-arm64
+          path: publish-arm64/svc.exe
