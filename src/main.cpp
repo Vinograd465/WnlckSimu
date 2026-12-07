@@ -1079,6 +1079,8 @@ static void RunLoading(HWND* outHwnd)
 // LOCKER WINDOW
 // ============================================================
 static void DoRecovery();
+static LRESULT CALLBACK EditSubclassProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam,
+    UINT_PTR uIdSubclass, DWORD_PTR dwRefData);
 
 static void CheckPassword(HWND hWnd)
 {
