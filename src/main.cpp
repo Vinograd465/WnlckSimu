@@ -9,7 +9,6 @@
 #include <shellapi.h>
 #include <tlhelp32.h>
 #include <psapi.h>
-#include <bcrypt.h>
 #include <wtsapi32.h>
 #include <string>
 #include <vector>
@@ -18,6 +17,7 @@
 #include <cstdio>
 #include <ctime>
 #include <cstdarg>
+#include <wincrypt.h>
 
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "user32.lib")
@@ -26,7 +26,6 @@
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "oleaut32.lib")
 #pragma comment(lib, "psapi.lib")
-#pragma comment(lib, "bcrypt.lib")
 #pragma comment(lib, "wtsapi32.lib")
 #pragma comment(lib, "comctl32.lib")
 
@@ -665,28 +664,43 @@ static std::wstring ComputeFileHash()
     HANDLE h = CreateFileW(g_ExePath.c_str(), GENERIC_READ, FILE_SHARE_READ,
         nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h == INVALID_HANDLE_VALUE) return L"";
-    BCRYPT_ALG_HANDLE alg = nullptr;
-    BCRYPT_HASH_HANDLE hash = nullptr;
-    DWORD hashLen = 0, got = 0;
-    std::vector<BYTE> buf(65536), hashBuf;
+
+    HCRYPTPROV hProv = 0;
+    HCRYPTHASH hHash = 0;
+    std::vector<BYTE> buf(65536);
+    std::vector<BYTE> hashBuf(32);
+    DWORD hashLen = 32;
     std::wstring result;
 
-    if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, nullptr, 0) == 0)
+    if (!CryptAcquireContextW(&hProv, nullptr, nullptr, PROV_RSA_AES, CRYPT_VERIFYCONTEXT))
     {
-        BCryptGetProperty(alg, BCRYPT_HASH_LENGTH, (BYTE*)&hashLen, sizeof(hashLen), &got, 0);
-        hashBuf.resize(hashLen);
-        if (BCryptCreateHash(alg, &hash, nullptr, 0, nullptr, 0, 0) == 0)
-        {
-            DWORD rd = 0;
-            while (ReadFile(h, buf.data(), (DWORD)buf.size(), &rd, nullptr) && rd > 0)
-                BCryptHashData(hash, buf.data(), rd, 0);
-            BCryptFinishHash(hash, hashBuf.data(), hashLen, 0);
-            wchar_t hex[3];
-            for (BYTE b : hashBuf) { swprintf(hex, 3, L"%02X", b); result += hex; }
-            BCryptDestroyHash(hash);
-        }
-        BCryptCloseAlgorithmProvider(alg, 0);
+        CloseHandle(h);
+        return L"";
     }
+
+    if (!CryptCreateHash(hProv, CALG_SHA_256, 0, 0, &hHash))
+    {
+        CryptReleaseContext(hProv, 0);
+        CloseHandle(h);
+        return L"";
+    }
+
+    DWORD rd = 0;
+    while (ReadFile(h, buf.data(), (DWORD)buf.size(), &rd, nullptr) && rd > 0)
+        CryptHashData(hHash, buf.data(), rd, 0);
+
+    if (CryptGetHashParam(hHash, HP_HASHVAL, hashBuf.data(), &hashLen, 0))
+    {
+        wchar_t hex[3];
+        for (DWORD i = 0; i < hashLen; i++)
+        {
+            swprintf(hex, 3, L"%02X", hashBuf[i]);
+            result += hex;
+        }
+    }
+
+    CryptDestroyHash(hHash);
+    CryptReleaseContext(hProv, 0);
     CloseHandle(h);
     return result;
 }
