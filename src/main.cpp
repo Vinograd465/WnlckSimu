@@ -21,6 +21,7 @@
 #include <ctime>
 #include <cstdarg>
 #include <olectl.h>
+#include <shlwapi.h>
 
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "user32.lib")
@@ -33,6 +34,7 @@
 #pragma comment(lib, "comctl32.lib")
 #pragma comment(lib, "netapi32.lib")
 #pragma comment(lib, "oleacc.lib")
+#pragma comment(lib, "shlwapi.lib")
 
 // ============================================================
 // CONFIG
