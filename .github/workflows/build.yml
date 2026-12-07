@@ -10,26 +10,17 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-
-      - name: Publish
-        run: >
-          dotnet publish scr/WinLocker.csproj
-          -c Release
-          -r win-x64
-          --self-contained true
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:EnableCompressionInSingleFile=true
-          -p:PublishTrimmed=false
-          -o out
-
+      - name: Restore
+        run: dotnet restore src/Winlocker.csproj
+      - name: Build
+        run: dotnet build src/Winlocker.csproj -c Release --no-restore -p:PlatformTarget=AnyCPU -p:PublishSingleFile=true -p:SelfContained=false -p:RuntimeIdentifier=win-x64
+      - name: Publish single-file
+        run: dotnet publish src/Winlocker.csproj -c Release --no-restore -p:PublishSingleFile=true -p:SelfContained=false -p:PlatformTarget=AnyCPU -o publish
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: WinLocker
-          path: out/WinLocker.exe
+          name: winlocker-anycpu
+          path: publish/
