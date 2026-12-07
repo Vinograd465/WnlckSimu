@@ -6,56 +6,30 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-x64:
+  build:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ x86, x64, ARM64 ]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
-      - name: Restore
-        run: dotnet restore src/Winlocker.csproj -r win-x64
-      - name: Publish x64
+      - name: Add MSBuild to PATH
+        uses: microsoft/setup-msbuild@v2
+      - name: Configure
+        run: |
+          $plat = "${{ matrix.platform }}"
+          $vsPlat = switch ($plat) { "x86" { "Win32" } "x64" { "x64" } "ARM64" { "ARM64" } }
+          echo "VS_PLATFORM=$vsPlat" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build ${{ matrix.platform }}
         run: >
-          dotnet publish src/Winlocker.csproj
-          -c Release
-          --no-restore
-          -r win-x64
-          -p:SelfContained=true
-          -p:PublishSingleFile=true
-          -p:EnableCompressionInSingleFile=true
-          -p:PublishTrimmed=false
-          -p:PlatformTarget=AnyCPU
-          -o publish-x64
-      - name: Upload x64
+          msbuild src/Winlocker.vcxproj
+          /p:Configuration=Release
+          /p:Platform=${{ env.VS_PLATFORM }}
+          /p:PlatformToolset=v143
+          /m
+      - name: Upload ${{ matrix.platform }}
         uses: actions/upload-artifact@v4
         with:
-          name: winlocker-x64
-          path: publish-x64/svc.exe
-
-  build-arm64:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
-      - name: Restore
-        run: dotnet restore src/Winlocker.csproj -r win-arm64
-      - name: Publish arm64
-        run: >
-          dotnet publish src/Winlocker.csproj
-          -c Release
-          --no-restore
-          -r win-arm64
-          -p:SelfContained=true
-          -p:PublishSingleFile=true
-          -p:EnableCompressionInSingleFile=true
-          -p:PublishTrimmed=false
-          -p:PlatformTarget=AnyCPU
-          -o publish-arm64
-      - name: Upload arm64
-        uses: actions/upload-artifact@v4
-        with:
-          name: winlocker-arm64
-          path: publish-arm64/svc.exe
+          name: winlocker-${{ matrix.platform }}
+          path: src/bin/Release/${{ env.VS_PLATFORM }}/svc.exe
