@@ -60,6 +60,7 @@
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <Manifest Include="app.manifest" />
+    <ResourceCompile Include="skull.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
