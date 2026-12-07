@@ -3,8 +3,6 @@
 // Target: Windows 10/11, x86 / x64 / ARM64
 // Password: 4999283859393
 
-#define WIN32_LEAN_AND_MEAN
-#define _CRT_SECURE_NO_WARNINGS
 #include <windows.h>
 #include <shlobj.h>
 #include <shellapi.h>
@@ -18,6 +16,7 @@
 #include <cwchar>
 #include <cstdio>
 #include <ctime>
+#include <cstdarg>
 
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "user32.lib")
@@ -192,7 +191,11 @@ static void BackupAndSet(HKEY hive, const wchar_t* sub, const wchar_t* name, DWO
         KEY_SET_VALUE | KEY_QUERY_VALUE, nullptr, &bk, nullptr) == ERROR_SUCCESS)
     {
         DWORD saved = 0;
-        if (RegQueryValueExW(bk, L"__saved__", nullptr, nullptr, (BYTE*)&saved, &(DWORD&)(DWORD){sizeof(DWORD)}) != ERROR_SUCCESS)
+        DWORD savedSize = sizeof(saved);
+        DWORD savedType = 0;
+        LSTATUS check = RegQueryValueExW(bk, L"__saved__", nullptr, &savedType,
+            (BYTE*)&saved, &savedSize);
+        if (check != ERROR_SUCCESS)
         {
             HKEY ok;
             if (RegOpenKeyExW(hive, sub, 0, KEY_QUERY_VALUE, &ok) == ERROR_SUCCESS)
