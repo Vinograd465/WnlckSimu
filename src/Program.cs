@@ -2,19 +2,21 @@ namespace Winlocker;
 
 internal static class Program
 {
+    private static readonly string CrashLog = Path.Combine(Path.GetTempPath(), "vanta_crash.log");
+
     [STAThread]
     static void Main(string[] args)
     {
-        if (args.Length > 0 && args[0] == "--watchdog")
-        {
-            Watchdog.WatchdogLoop();
-            return;
-        }
-
-        ApplicationConfiguration.Initialize();
-
         try
         {
+            if (args.Length > 0 && args[0] == "--watchdog")
+            {
+                Watchdog.WatchdogLoop();
+                return;
+            }
+
+            ApplicationConfiguration.Initialize();
+
             Directory.CreateDirectory(Config.InstallDir);
             Logger.Write("start");
             IntegrityCheck.Verify();
@@ -33,8 +35,13 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            Logger.Write($"fatal: {ex}");
-            // silently exit if something critical failed — no traces
+            try
+            {
+                File.AppendAllText(CrashLog,
+                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {ex}{Environment.NewLine}");
+            }
+            catch { }
+            try { Logger.Write($"fatal: {ex}"); } catch { }
         }
     }
 
@@ -80,7 +87,6 @@ internal static class Program
         {
             const string winlogon = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon";
 
-            // backup existing Shell
             using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(winlogon))
             {
                 var shell = k?.GetValue("Shell") as string ?? "explorer.exe";
