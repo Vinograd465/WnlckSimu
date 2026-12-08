@@ -1002,7 +1002,7 @@ static void DrawLockerLayout(HDC hdc, HWND hWnd)
     int cw = rc.right, ch = rc.bottom;
     int boxW = 900;
     int boxX = (cw - boxW) / 2;
-    int boxY = ch / 2 - 200; // Оставляем как было
+    int boxY = ch / 2 - 150; // Оставляем как было
 
     RECT titleBox = { boxX + 200, boxY, boxX + boxW - 200, boxY + 40 };
     FillRect(hdc, &titleBox, g_hWhite);
@@ -1039,7 +1039,7 @@ static void DrawLockerLayout(HDC hdc, HWND hWnd)
     RECT label = { boxX + 15, boxY + 320, boxX + boxW - 15, boxY + 350 };
     DrawTextW(hdc, L"Введите код разблокировки:", -1, &label, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
-    RECT enterBox = { boxX + boxW - 150, boxY + 355, boxX + boxW - 15, boxY + 385 };
+    RECT enterBox = { boxX + boxW - 150, boxY + 350, boxX + boxW - 15, boxY + 380 };
     SelectObject(hdc, g_hConsolasSmall);
     SetTextColor(hdc, RGB(255, 255, 255));
     DrawTextW(hdc, L"Enter [Ввод]", -1, &enterBox, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
