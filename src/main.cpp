@@ -1040,16 +1040,16 @@ static void DrawLockerLayout(HDC hdc, HWND hWnd)
     DrawTextW(hdc, L"Введите код разблокировки:", -1, &label, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
     RECT enterBox = { boxX + boxW - 150, boxY + 320, boxX + boxW - 15, boxY + 350 };
-    SelectObject(hdc, g_hConsolasSmall);
-    SetTextColor(hdc, RGB(255, 255, 255));
-    DrawTextW(hdc, L"Enter [Ввод]", -1, &enterBox, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+SelectObject(hdc, g_hConsolasSmall);
+SetTextColor(hdc, RGB(255, 255, 255));
+DrawTextW(hdc, L"Enter [Ввод]", -1, &enterBox, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
 
-    wchar_t comp[256]; DWORD csz = 256;
-    GetComputerNameW(comp, &csz);
-    wchar_t pcLine[512];
-    swprintf(pcLine, 512, L"Current PC: %s", comp);
-    RECT pcBox = { boxX, boxY + 355, boxX + 400, boxY + 350 };
-    DrawTextW(hdc, pcLine, -1, &pcBox, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+wchar_t comp[256]; DWORD csz = 256;
+GetComputerNameW(comp, &csz);
+wchar_t pcLine[512];
+swprintf(pcLine, 512, L"Current PC: %s", comp);
+RECT pcBox = { boxX, boxY + 320, boxX + 400, boxY + 350 };
+DrawTextW(hdc, pcLine, -1, &pcBox, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
     wchar_t idLine[256];
     swprintf(idLine, 256, L"ID: %s", g_PcId.c_str());
