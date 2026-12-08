@@ -920,7 +920,7 @@ static LRESULT CALLBACK ArtProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         DeleteObject(redBrush);
         SetBkMode(hdc, TRANSPARENT);
         SetTextColor(hdc, RGB(255, 255, 255));
-        SelectObject(hdc, g_hConsolasSmall);
+        SelectObject(hdc, g_hConsolasMid);
         RECT ar = rc; ar.left = 20; ar.top = 20;
         DrawTextW(hdc, g_AsciiArt, -1, &ar, DT_LEFT | DT_TOP | DT_NOCLIP);
         EndPaint(hWnd, &ps);
