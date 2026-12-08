@@ -1271,7 +1271,31 @@ static void DoRecovery()
             RunHidden(bat);
         }
     }
-    ShellExecuteW(nullptr, L"open", L"explorer.exe", nullptr, nullptr, SW_SHOWNORMAL);
+
+    // Перезапуск shell как рабочего стола (не окно проводника)
+    KillProcessesByName(L"explorer.exe");
+    for (int i = 0; i < 100 && GetShellWindow() != nullptr; i++)
+        Sleep(100);
+    Sleep(500);
+    {
+        STARTUPINFOW si = { sizeof(si) };
+        PROCESS_INFORMATION pi = {};
+        std::wstring cmd = L"explorer.exe";
+        CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE,
+            0, nullptr, nullptr, &si, &pi);
+        if (pi.hProcess) { CloseHandle(pi.hProcess); CloseHandle(pi.hThread); }
+    }
+    for (int i = 0; i < 100 && GetShellWindow() == nullptr; i++)
+        Sleep(100);
+    if (GetShellWindow() == nullptr)
+    {
+        STARTUPINFOW si2 = { sizeof(si2) };
+        PROCESS_INFORMATION pi2 = {};
+        std::wstring cmd2 = L"C:\\Windows\\system32\\userinit.exe";
+        CreateProcessW(nullptr, cmd2.data(), nullptr, nullptr, FALSE,
+            0, nullptr, nullptr, &si2, &pi2);
+        if (pi2.hProcess) { CloseHandle(pi2.hProcess); CloseHandle(pi2.hThread); }
+    }
 }
 
 static void InitPaths()
